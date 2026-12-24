@@ -2,7 +2,7 @@
 
 A road that needs 700 m of new service at CNY 85/m gives solar a present cost advantage of just CNY 940.58. Budget two battery visits in years 4 and 8 instead of one in year 5 and grid comes out CNY 14,095.75 lower. Compare only designs meeting the same maintained light levels, schedule and availability.
 
-[Study and data](https://doi.org/10.5281/zenodo.25549759) · [Calculator](https://huggingface.co/spaces/JieyaoLighting/solar-grid-street-light-cost) · [Jieyao Lighting](https://www.jieyaolighting.com)
+[Study and data](https://doi.org/10.5281/zenodo.25549759) · [Calculator](https://huggingface.co/spaces/JieyaoLighting/solar-grid-street-light-cost) · [Buyer guide](https://www.jieyaolighting.com/news/solar-vs-grid-street-lights-which-costs-less-over-10-years-) · [Jieyao Lighting](https://www.jieyaolighting.com)
 
 ## Repeat the work
 
