@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solar vs grid street lighting · 10-year cost</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f5;color:#142e40;font:16px/1.5 system-ui}header,main,footer{max-width:1100px;margin:auto;padding:20px}header{padding-top:32px}small,footer{color:#475f6a}h1{font-size:clamp(25px,4vw,40px);letter-spacing:-.04em;margin:10px 0}h2{margin:0 0 12px;font-size:19px}main{display:grid;grid-template-columns:1fr 1.16fr;gap:18px;padding-top:0}section{border-radius:16px;padding:20px;background:white;margin-bottom:16px;box-shadow:0 2px 7px #102e4610}label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;margin:8px 0}input,button,a{font:inherit;color:inherit}input{width:38%;border-radius:6px;padding:8px;border:1px solid #94a8ae;text-align:right;background:#f7fafa}input:invalid{border-color:#bd3300}button,.email{background:#e1efee;color:#00584e;border:0;padding:10px 13px;margin:3px 4px 3px 0;border-radius:8px;cursor:pointer;display:inline-block;font-weight:600}button:hover,a:hover{background:#c4e6df;color:#143447}a{color:#00695d}#panel{background:#102e46;color:white}#panel small{color:#d5e3ed}strong{color:#8be6ce}table{font-size:14px;width:100%;border-collapse:collapse}th,td{padding:8px 2px;border-bottom:1px solid #a6bcc755;text-align:right;overflow-wrap:anywhere}th:first-child,td:first-child{text-align:left}svg{width:100%;display:block;margin:14px 0}nav a{margin-right:14px;display:inline-block}main>*{min-width:0}details{margin:10px 0}summary{cursor:pointer}#results{align-self:start;position:sticky;top:10px}#lang{float:right}label span{flex:1}button:disabled{opacity:.5} @media(max-width:760px){main{display:flex;flex-direction:column;padding:12px;gap:0}header{padding:16px}section{padding:15px}#results{position:static;width:100%;order:-1}input{font-size:16px}h1{clear:both}td{max-width:106px}#jump{display:inline-block}}@media(min-width:761px){#jump{display:none}}</style>
+<header id="top"><button id="lang">中文</button><small>JIEYAO LIGHTING &nbsp; / &nbsp; FIELD ECONOMICS &nbsp; 03</small><h1></h1><p id="intro"></p><button id="reuse"></button><button id="partial">700 m</button><button id="full">1,000 m</button><button id="reset"></button></header>
+<main><form id="inputs"></form><div id="results"><section id="panel" aria-live="polite"></section><section><details><summary id="summary"></summary><div id="flows"></div></details><button id="download">CSV ↓</button><a class="email"></a> <a id="jump" href="#inputs"></a></section></div></main>
+<footer><p id="notes"></p><nav><a href="https://www.jieyaolighting.com">Jieyao Lighting</a><a href="https://doi.org/10.5281/zenodo.25549759">Zenodo · DOI</a><a href="https://github.com/Jay-xu888/solar-grid-street-light-cost">GitHub</a></nav><p>Jay · 2026 · MIT code · CC BY 4.0 study data · AI-assisted</p></footer>
+<script>
+const $=s=>document.querySelector(s),fields=[
+['metres',1000,'Paid grid route · m','市电新增计费线路 · 米',1000000],['rate',85,'All-in route · CNY/m','线路综合单价 · 元/米'],['connection',0,'Grid connection · total','市电接入总费用'],['discount',5,'Real discount · %','实际折现率 · %',100],
+['ns',35,'Solar points','太阳能灯位数',10000],['kit',1945,'Solar kit','太阳能套件'],['solar_site',1600,'Other installed cost','其他落地费用'],['solar_om',40,'Annual service','每年维护'],['battery',600,'Battery visit incl. parts','每次换电池含工料'],['years','5','Visit years · 1–10, comma list or 0 for none','更换年份 · 1–10，逗号分隔，0 不换'],
+['ng',35,'Grid points','市电灯位数',10000],['head',220,'Grid head','市电灯头'],['grid_site',1600,'Other installed cost','其他落地费用'],['grid_om',20,'Annual service','每年维护'],['wh',300,'Metered Wh per night','每晚表计用电 Wh',10000],['tariff',0.8,'CNY/kWh','电价 · 元/kWh',100]]
+let zh=false,csv='',tr=(a,b)=>zh?b:a,F=x=>x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})
+function paint(keep=false){
+document.documentElement.lang=zh?'zh-CN':'en'
+$('#lang').textContent=zh?'English':'中文'
+$('h1').textContent=tr('Solar or grid? Ten years of street lighting','太阳能还是市电？路灯十年成本对比')
+$('#intro').textContent=tr('Change the paid route length or edit the two designs below. Constant CNY. Compare only after both meet the same lighting schedule, coverage and reliability.','切换新增线路长度或修改两套方案。按不变价人民币计算。先确认两方案满足相同的亮灯时段、照明覆盖和可靠性。')
+$('#reuse').textContent=tr('Reuse · 0 m','复用 · 0 米')
+$('#reset').textContent=tr('Reset','复位')
+$('#jump').textContent=tr('Edit costs ↓','调整成本 ↓')
+$('#summary').textContent=tr('Annual cash outlays · CNY','逐年支出 · 元')
+$('.email').textContent=tr('Email Jay','邮件询价')
+$('#notes').textContent=tr('Only the two default equipment prices come from separate EXW offers (Oct 2026 solar, quantity unspecified, Dec 2026 grid, 2,100 heads). No matched photometry. All remaining defaults are examples. Include poles, foundations, delivery, duties and installation in other installed cost as applicable. No residual value or escalation. Route and connection are separate upfront charges. Visits replace all packs at year end. Runs locally. Review the draft before sending.','仅默认设备价取自两份独立 EXW 报价（2026 年 10 月太阳能数量未定，12 月市电灯头 2,100 盏）。没有匹配配光数据。其余均为示例。其他落地费用按需含灯杆、基础、物流、税费和安装。残值与涨价取零。线路和接入费另计在期初。更换按所选年末全部换电池。数据本地计算，发送前请检查邮件。')
+let html=''
+fields.forEach(([key,value,en,cn,max],i)=>{
+if([0,4,10].includes(i))html+=(i?'</section>':'')+'<section><h2>'+({0:tr('01 / Route & timing','01 / 线路与折现'),4:tr('02 / Solar · CNY per point','02 / 太阳能 · 元/灯位'),10:tr('03 / Grid · CNY per point','03 / 市电 · 元/灯位')})[i]+'</h2>'
+let count=['ng','ns'].includes(key)
+html+='<label><span>'+tr(en,cn)+'</span><input id="'+key+'" required '+(key==='years'?'type="text"':'type="number" min="'+(+count)+'" step="'+(count?1:'any')+'" max="'+(max||10000000)+'"')+'></label>'
+})
+let vals=fields.map(([k,v])=>keep?$('#'+k).value:v)
+$('#inputs').innerHTML=html+'</section><a href="#top">'+tr('See comparison ↑','查看对比 ↑')+'</a>'
+fields.forEach(([k],i)=>$('#'+k).value=vals[i]);calc()
+}
+function calc(){
+const p={},panel=$('#panel'),mail=$('.email')
+$('#download').disabled=true;mail.removeAttribute('href');$('#flows').innerHTML=''
+for(let [k] of fields){
+let el=$('#'+k),v=el.value.trim(),years=v.split(/[,，]/).map(Number)
+el.setCustomValidity('')
+if(k==='years'&&v!=='0'&&(!/^([1-9]|10)(\s*[,，]\s*([1-9]|10))*$/.test(v)||new Set(years).size!==years.length))el.setCustomValidity('1–10')
+if(!el.validity.valid){panel.textContent=tr('Check this field · ','请检查 · ')+el.parentElement.innerText+' '+(el.max?'('+el.min+'–'+el.max+')':'');return}
+p[k]=k==='years'?v==='0'?[]:years:+v
+}
+let {ns,ng,kit,head,solar_site,grid_site,solar_om,grid_om,battery,years,wh,tariff,metres,rate,connection,discount}=p
+let S=0,G=0,A=0,B=0,route=metres*rate,rows=[],lines=[]
+for(let y=0;y<=10;y++){
+let s=ns*(y?solar_om+battery*years.includes(y):kit+solar_site),g=y?ng*(grid_om+365*wh*tariff/1000):ng*(head+grid_site)+route+connection,f=(1+discount/100)**(-y)
+S+=s;G+=g;A+=s*f;B+=g*f;rows.push([y,s,g,s*f,g*f]);lines.push([S,G])
+}
+const solar=tr('Solar','太阳能'),grid=tr('Grid','市电'),tab=(a,b,c,rs)=>'<table><tr><th>'+a+'</th><th>'+b+'</th><th>'+c+'</th></tr>'+rs.map(([y,s,g])=>'<tr><td>'+y+'</td><td>'+F(s)+'</td><td>'+F(g)+'</td></tr>').join('')+'</table>'
+let peak=Math.max(S,G,1),tie=A-B+route
+let chart='<svg viewBox="0 0 320 120" aria-hidden="true">'+[0,1].map(i=>'<polyline points="'+lines.map((r,j)=>(4+j*31)+','+(112-106*r[i]/peak)).join(' ')+'" stroke="'+(i?'#ffbf72':'#8be6ce')+'" stroke-width="3" '+(i?'stroke-dasharray="6 3"':'')+' fill="none"/>').join('')+'</svg>'
+panel.innerHTML='<small>'+tr('PRESENT COST · CNY','成本现值 · 元')+' / '+discount+'%</small><h2><strong>'+(Math.abs(A-B)<.005?tr('Tie to the cent','精确到分持平'):(A<B?solar:grid)+tr(' lower by ','低 ')+F(Math.abs(A-B)))+'</strong></h2>'+tab('CNY',solar,grid,[[tr('Upfront','期初'),...lines[0]],[tr('10 years','十年合计'),S,G],[tr('Present cost','现值'),A,B]])+'<p>'+tr('Grid route spend at parity (PV)','现值持平的市电线路费用')+' · '+(tie<-.005?tr('Solar costs less even at zero route spend','线路费为零时太阳能仍较低'):F(Math.max(0,tie))+' CNY'+(rate?' / '+F(Math.max(0,tie)/rate)+' m':''))+'</p><small>'+tr('Cumulative spend · years 0–10 · solid solar, dashed grid','累计支出 · 第 0–10 年 · 实线太阳能，虚线市电')+'</small>'+chart
+$('#flows').innerHTML=tab(tr('Year','年份'),solar,grid,rows)
+let entries=Object.entries({...p,years:years.join('/')||'none'})
+csv=[['year','solar','grid','solar_pv','grid_pv',...Object.keys(p)],...rows.map(([y,...r])=>[y,...r.map(n=>n.toFixed(6)),...entries.map(a=>a[1])])].map(r=>r.join(',')).join('\r\n')
+$('#download').disabled=false;mail.href='mailto:jay@jieyaolighting.com?subject=Street%20lighting%20comparison&body='+encodeURIComponent('Please check these planning assumptions (CNY).\n'+entries.map(a=>a.join(' = ')).join('\n'))
+}
+$('#inputs').oninput=calc;$('#inputs').onsubmit=e=>e.preventDefault()
+$('#reset').onclick=()=>paint();$('#lang').onclick=()=>{zh=!zh;paint(true)}
+for(let [id,n] of [['reuse',0],['partial',700],['full',1000]])$('#'+id).onclick=()=>{$('#metres').value=n;calc()}
+$('#download').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='ten-year-cost.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+paint()
+</script></html>
